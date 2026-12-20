@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="Efe Ulaş — Embedded Systems and Avionics"/>
+<img src="./assets/aurora/header.svg" width="100%" alt="Efe Ulaş — Embedded Systems and Avionics"/>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1000&color=A78BFA&center=true&vCenter=true&width=600&lines=Computer+Engineering+Student;Embedded+Systems+%26+Avionics;Building+software+for+the+real+world" alt="Animated introduction"/>
 
@@ -56,10 +56,10 @@ ACHIEVEMENT: TEKNOFEST High Altitude Rocket Competition — 11th
 
 <div align="center">
 
-<a href="https://github.com/EfeUls/MadraRoketTakimi_YerIstasyonu"><img width="48%" src="./assets/MadraRoketTakimi_YerIstasyonu.svg" alt="MadraRoketTakimi_YerIstasyonu"/></a>
-<a href="https://github.com/EfeUls/EfeUlasPortfolio"><img width="48%" src="./assets/EfeUlasPortfolio.svg" alt="EfeUlasPortfolio"/></a>
-<a href="https://github.com/EfeUls/bmm4111-makine-ogrenmesi"><img width="48%" src="./assets/bmm4111-makine-ogrenmesi.svg" alt="bmm4111-makine-ogrenmesi"/></a>
-<a href="https://github.com/EfeUls/Question-Bank"><img width="48%" src="./assets/Question-Bank.svg" alt="Question-Bank"/></a>
+<a href="https://github.com/EfeUls/MadraRoketTakimi_YerIstasyonu"><img width="48%" src="./assets/aurora/MadraRoketTakimi_YerIstasyonu.svg" alt="MadraRoketTakimi_YerIstasyonu"/></a>
+<a href="https://github.com/EfeUls/EfeUlasPortfolio"><img width="48%" src="./assets/aurora/EfeUlasPortfolio.svg" alt="EfeUlasPortfolio"/></a>
+<a href="https://github.com/EfeUls/bmm4111-makine-ogrenmesi"><img width="48%" src="./assets/aurora/bmm4111-makine-ogrenmesi.svg" alt="bmm4111-makine-ogrenmesi"/></a>
+<a href="https://github.com/EfeUls/Question-Bank"><img width="48%" src="./assets/aurora/Question-Bank.svg" alt="Question-Bank"/></a>
 
 </div>
 
