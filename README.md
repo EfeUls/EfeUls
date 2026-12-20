@@ -2,9 +2,9 @@
 
 <img src="./assets/header.svg" width="100%" alt="Efe Ulaş — Embedded Systems and Avionics"/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1000&color=FF1744&center=true&vCenter=true&width=600&lines=Computer+Engineering+Student;Embedded+Systems+%26+Avionics;Building+software+for+the+real+world" alt="Animated introduction"/>
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1000&color=A78BFA&center=true&vCenter=true&width=600&lines=Computer+Engineering+Student;Embedded+Systems+%26+Avionics;Building+software+for+the+real+world" alt="Animated introduction"/>
 
-[![Portfolio](https://img.shields.io/badge/PORTFOLIO-08080b?style=for-the-badge&logo=vercel&logoColor=ff1744)](https://efe-ulas-portfolio.vercel.app/)
+[![Portfolio](https://img.shields.io/badge/PORTFOLIO-0D1020?style=for-the-badge&logo=vercel&logoColor=A78BFA)](https://efe-ulas-portfolio.vercel.app/)
 
 </div>
 
@@ -41,10 +41,10 @@ ACHIEVEMENT: TEKNOFEST High Altitude Rocket Competition — 11th
 
 <img src="https://skillicons.dev/icons?i=arduino,matlab,linux&theme=dark" alt="Engineering tools"/>
 
-![STM32](https://img.shields.io/badge/STM32-08080b?style=for-the-badge&logo=stmicroelectronics&logoColor=ff1744)
-![ESP32](https://img.shields.io/badge/ESP32-08080b?style=for-the-badge&logo=espressif&logoColor=ff1744)
-![ROS2](https://img.shields.io/badge/ROS2-08080b?style=for-the-badge&logo=ros&logoColor=ff1744)
-![Gazebo](https://img.shields.io/badge/GAZEBO-08080b?style=for-the-badge&logoColor=ff1744)
+![STM32](https://img.shields.io/badge/STM32-0D1020?style=for-the-badge&logo=stmicroelectronics&logoColor=A78BFA)
+![ESP32](https://img.shields.io/badge/ESP32-0D1020?style=for-the-badge&logo=espressif&logoColor=A78BFA)
+![ROS2](https://img.shields.io/badge/ROS2-0D1020?style=for-the-badge&logo=ros&logoColor=A78BFA)
+![Gazebo](https://img.shields.io/badge/GAZEBO-0D1020?style=for-the-badge&logoColor=A78BFA)
 
 **Application Development & Vision**
 
@@ -69,12 +69,12 @@ ACHIEVEMENT: TEKNOFEST High Altitude Rocket Competition — 11th
 
 <img width="75%" src="./assets/metrics.svg" alt="Daily public GitHub metrics"/>
 
-<img width="48%" src="https://github-readme-stats.vercel.app/api?username=EfeUls&show_icons=true&bg_color=08080b&title_color=ff1744&text_color=eeeeee&icon_color=ff1744&border_color=ff1744" alt="GitHub statistics"/>
-<img width="48%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=EfeUls&layout=compact&bg_color=08080b&title_color=ff1744&text_color=eeeeee&border_color=ff1744" alt="Repository languages"/>
+<img width="48%" src="https://github-readme-stats.vercel.app/api?username=EfeUls&show_icons=true&bg_color=0D1020&title_color=A78BFA&text_color=E2E8F0&icon_color=5EEAD4&border_color=A78BFA" alt="GitHub statistics"/>
+<img width="48%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=EfeUls&layout=compact&bg_color=0D1020&title_color=A78BFA&text_color=E2E8F0&border_color=A78BFA" alt="Repository languages"/>
 
-<img width="75%" src="https://streak-stats.demolab.com?user=EfeUls&background=08080B&border=FF1744&stroke=FF1744&ring=FF1744&fire=FF1744&currStreakNum=EEEEEE&sideNums=EEEEEE&currStreakLabel=FF1744&sideLabels=EEEEEE&dates=AAAAAA" alt="Contribution streak"/>
+<img width="75%" src="https://streak-stats.demolab.com?user=EfeUls&background=0D1020&border=A78BFA&stroke=A78BFA&ring=A78BFA&fire=5EEAD4&currStreakNum=E2E8F0&sideNums=E2E8F0&currStreakLabel=A78BFA&sideLabels=E2E8F0&dates=AAAAAA" alt="Contribution streak"/>
 
-<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=EfeUls&bg_color=08080b&color=ff1744&line=ff1744&point=eeeeee&area=true&hide_border=true" alt="Contribution activity graph"/>
+<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=EfeUls&bg_color=0D1020&color=A78BFA&line=5EEAD4&point=E2E8F0&area=true&hide_border=true" alt="Contribution activity graph"/>
 
 </div>
 
