@@ -114,13 +114,13 @@ def activity_svg(series):
 
 def refresh_activity():
     try:
-        page = get("https://github.com/EfeUls").decode("utf-8")
+        page = get("https://github.com/users/EfeUls/contributions").decode("utf-8")
         today = datetime.now(timezone.utc).date()
         series = recent_contributions(page, today)
         (out / "aurora" / "activity.svg").write_text(activity_svg(series), encoding="utf-8")
         print(f"Activity refreshed: {sum(value for _, value in series)} contributions")
     except (OSError, ValueError, KeyError) as exc:
-        print(f"::warning::Activity refresh skipped; last valid image kept ({type(exc).__name__})")
+        print(f"::warning::Activity refresh skipped; last valid image kept ({type(exc).__name__}: {exc})")
 
 refresh_activity()
 try:
