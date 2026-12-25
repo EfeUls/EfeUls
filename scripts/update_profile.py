@@ -19,3 +19,104 @@ svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="340"><rect wi
 items = [("PUBLIC REPOSITORIES",user["public_repos"]),("FOLLOWERS",user["followers"]),("FOLLOWING",user["following"])]
 body = ''.join(f'<text x="{20+i*200}" y="55" font-size="12" fill="#5EEAD4">{label}</text><text x="{20+i*200}" y="100" font-size="32" fill="#eee">{value}</text>' for i,(label,value) in enumerate(items))
 (out/"metrics.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="620" height="125"><rect x="1" y="1" width="618" height="123" rx="8" fill="#0D1020" stroke="#A78BFA"/><g font-family="monospace">'+body+'</g></svg>',encoding="utf-8")
+
+
+# Use the public, signed-out GitHub contribution calendar. No extra token
+# or third-party rendering service is needed. Keep the last valid SVG
+# if the source is temporarily unavailable or its markup changes.
+from datetime import date, timedelta, datetime, timezone
+from html.parser import HTMLParser
+import re
+
+class ContributionCalendar(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.days = {}
+        self.tooltips = {}
+        self.active = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "td" and "ContributionCalendar-day" in attrs.get("class", "").split():
+            day, label = attrs.get("data-date"), attrs.get("aria-labelledby")
+            if day and label:
+                self.days[date.fromisoformat(day)] = label
+        elif tag == "tool-tip" and attrs.get("id"):
+            self.active = attrs["id"]
+            self.tooltips[self.active] = ""
+
+    def handle_data(self, data):
+        if self.active:
+            self.tooltips[self.active] += data
+
+    def handle_endtag(self, tag):
+        if tag == "tool-tip":
+            self.active = None
+
+def recent_contributions(page, today):
+    calendar = ContributionCalendar()
+    calendar.feed(page)
+    if not calendar.days:
+        raise ValueError("Contribution calendar not found")
+    end = max(calendar.days)
+    if abs((end - today).days) > 1:
+        raise ValueError("Contribution calendar is stale")
+    series = []
+    for i in range(29, -1, -1):
+        day = end - timedelta(days=i)
+        label = calendar.tooltips[calendar.days[day]].strip()
+        match = re.match(r"^(No|[0-9,]+) contributions? on ", label)
+        if not match:
+            raise ValueError("Unexpected contribution count")
+        value = match.group(1)
+        series.append((day, 0 if value == "No" else int(value.replace(",", ""))))
+    return series
+
+def activity_svg(series):
+    width, height = 720, 260
+    left, right, top, bottom = 49, 695, 75, 207
+    counts = [value for _, value in series]
+    step = max(1, (max(counts) + 3) // 4)
+    ceiling = 4 * step
+    points = [(left + i * (right-left) / (len(series)-1),
+               bottom - value * (bottom-top) / ceiling)
+              for i, value in enumerate(counts)]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+    area = f"{left},{bottom} {line} {right},{bottom}"
+    grid = "".join(
+        f'<path d="M{left} {bottom-i*(bottom-top)/4:.1f} H{right}" stroke="#28314C" stroke-dasharray="4 5"/>'
+        f'<text x="{left-9}" y="{bottom-i*(bottom-top)/4+4:.1f}" text-anchor="end" fill="#94A3B8" font-size="11">{i*step}</text>'
+        for i in range(5))
+    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="#E2E8F0"><title>{day.isoformat()}: {value} contributions</title></circle>'
+                   for (x,y),(day,value) in zip(points,series) if value)
+    labels = "".join(
+        f'<text x="{points[i][0]:.1f}" y="228" text-anchor="{anchor}" font-size="12" fill="#94A3B8">{series[i][0].strftime("%b %d")}</text>'
+        for i,anchor in [(0,"start"),(7,"middle"),(14,"middle"),(21,"middle"),(29,"end")])
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="GitHub contribution activity, last 30 days">
+<title>Contribution activity - last 30 days</title>
+<rect x="1" y="1" width="718" height="258" rx="12" fill="#0D1020" stroke="#A78BFA"/>
+<defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#5EEAD4" stop-opacity=".35"/><stop offset="100%" stop-color="#5EEAD4" stop-opacity=".03"/></linearGradient></defs>
+<g font-family="monospace">
+<text x="25" y="32" fill="#A78BFA" font-size="18" font-weight="bold">CONTRIBUTION ACTIVITY</text>
+<text x="25" y="52" fill="#94A3B8" font-size="12">LAST 30 DAYS // PUBLIC GITHUB PROFILE</text>
+<text x="695" y="33" text-anchor="end" fill="#5EEAD4" font-size="16" font-weight="bold">{sum(counts)} TOTAL</text>
+{grid}
+<polygon points="{area}" fill="url(#area)"/>
+<polyline points="{line}" fill="none" stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+{dots}
+{labels}
+<text x="695" y="247" text-anchor="end" fill="#94A3B8" font-size="10">Updated {series[-1][0].isoformat()}</text>
+</g>
+</svg>'''
+
+def refresh_activity():
+    try:
+        page = get("https://github.com/EfeUls").decode("utf-8")
+        today = datetime.now(timezone.utc).date()
+        series = recent_contributions(page, today)
+        (out / "aurora" / "activity.svg").write_text(activity_svg(series), encoding="utf-8")
+        print(f"Activity refreshed: {sum(value for _, value in series)} contributions")
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"Activity refresh skipped; last valid image kept ({type(exc).__name__})")
+
+refresh_activity()
