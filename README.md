@@ -74,7 +74,7 @@ ACHIEVEMENT: TEKNOFEST High Altitude Rocket Competition — 11th
 
 <img width="75%" src="https://streak-stats.demolab.com?user=EfeUls&background=0D1020&border=A78BFA&stroke=A78BFA&ring=A78BFA&fire=5EEAD4&currStreakNum=E2E8F0&sideNums=E2E8F0&currStreakLabel=A78BFA&sideLabels=E2E8F0&dates=AAAAAA" alt="Contribution streak"/>
 
-<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=EfeUls&bg_color=0D1020&color=A78BFA&line=5EEAD4&point=E2E8F0&area=true&hide_border=true" alt="Contribution activity graph"/>
+<img width="100%" src="./assets/aurora/activity.svg" alt="Contribution activity graph"/>
 
 </div>
 
