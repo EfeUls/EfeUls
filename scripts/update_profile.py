@@ -24,9 +24,8 @@ def refresh_existing_assets():
     body = ''.join(f'<text x="{20+i*200}" y="55" font-size="12" fill="#5EEAD4">{label}</text><text x="{20+i*200}" y="100" font-size="32" fill="#eee">{value}</text>' for i,(label,value) in enumerate(items))
     (out/"metrics.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="620" height="125"><rect x="1" y="1" width="618" height="123" rx="8" fill="#0D1020" stroke="#A78BFA"/><g font-family="monospace">'+body+'</g></svg>',encoding="utf-8")
 
-# Use the public, signed-out GitHub contribution calendar. No extra token
-# or third-party rendering service is needed. Keep the last valid SVG
-# if the source is temporarily unavailable or its markup changes.
+# Use GitHub’s contribution API with the built-in repository token, or
+# the signed-out contribution calendar. Keep the last valid SVG if unavailable.
 from datetime import date, timedelta, datetime, timezone
 from html.parser import HTMLParser
 import re
@@ -112,11 +111,53 @@ def activity_svg(series):
 </g>
 </svg>'''
 
+
+def graphql_contributions(today):
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        raise ValueError("GitHub Actions token not available")
+    query = """
+    query($from: DateTime!, $to: DateTime!) {
+      user(login: "EfeUls") {
+        contributionsCollection(from: $from, to: $to) {
+          contributionCalendar {
+            weeks { contributionDays { date contributionCount } }
+          }
+        }
+      }
+    }
+    """
+    start = today - timedelta(days=29)
+    data = json.dumps({"query": query, "variables": {
+        "from": f"{start.isoformat()}T00:00:00Z",
+        "to": datetime.now(timezone.utc).isoformat()
+    }}).encode("utf-8")
+    req = urllib.request.Request("https://api.github.com/graphql", data=data,
+        headers={"Authorization": "Bearer " + token,
+                 "User-Agent": "EfeUls-profile",
+                 "Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as response:
+        result = json.load(response)
+    if result.get("errors"):
+        raise ValueError("GraphQL contribution query failed")
+    weeks = result["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+    days = {date.fromisoformat(d["date"]): d["contributionCount"]
+            for week in weeks for d in week["contributionDays"]}
+    series = [(start + timedelta(days=i), days[start + timedelta(days=i)]) for i in range(30)]
+    if any(type(value) is not int or value < 0 for _, value in series):
+        raise ValueError("Invalid contribution count")
+    return series
+
 def refresh_activity():
     try:
-        page = get("https://github.com/users/EfeUls/contributions").decode("utf-8")
         today = datetime.now(timezone.utc).date()
-        series = recent_contributions(page, today)
+        try:
+            series = graphql_contributions(today)
+            print("Contribution source: GitHub GraphQL API")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"GraphQL unavailable ({type(exc).__name__}); checking public calendar")
+            page = get("https://github.com/users/EfeUls/contributions").decode("utf-8")
+            series = recent_contributions(page, today)
         (out / "aurora" / "activity.svg").write_text(activity_svg(series), encoding="utf-8")
         print(f"Activity refreshed: {sum(value for _, value in series)} contributions")
     except (OSError, ValueError, KeyError) as exc:
