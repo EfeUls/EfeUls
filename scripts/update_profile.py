@@ -4,22 +4,25 @@ from pathlib import Path
 out = Path("assets")
 out.mkdir(exist_ok=True)
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent":"EfeUls-profile"})
+    headers = {"User-Agent": "EfeUls-profile", "Accept-Language": "en-US"}
+    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
-user = json.loads(get("https://api.github.com/users/EfeUls"))
-im = Image.open(io.BytesIO(get(user["avatar_url"]))).convert("L").resize((64,32))
-chars = " .:-=+*#%@"
-rows = []
-for y in range(32):
-    row = "".join(chars[im.getpixel((x,y))*9//255] for x in range(64))
-    rows.append(f'<text x="18" y="{35+y*9}">{html.escape(row)}</text>')
-svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="340"><rect width="420" height="340" rx="10" fill="#0D1020"/><g fill="#A78BFA" font-family="monospace" font-size="9" xml:space="preserve">'+''.join(rows)+'</g><text x="18" y="17" fill="#A78BFA" font-family="monospace" font-size="11">[ IDENTITY SCAN // EFEULS ]</text><rect x="8" y="24" width="404" height="2" fill="#A78BFA" opacity=".4"><animate attributeName="y" values="24;320;24" dur="5s" repeatCount="indefinite"/></rect></svg>'
-(out/"avatar-ascii.svg").write_text(svg, encoding="utf-8")
-items = [("PUBLIC REPOSITORIES",user["public_repos"]),("FOLLOWERS",user["followers"]),("FOLLOWING",user["following"])]
-body = ''.join(f'<text x="{20+i*200}" y="55" font-size="12" fill="#5EEAD4">{label}</text><text x="{20+i*200}" y="100" font-size="32" fill="#eee">{value}</text>' for i,(label,value) in enumerate(items))
-(out/"metrics.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="620" height="125"><rect x="1" y="1" width="618" height="123" rx="8" fill="#0D1020" stroke="#A78BFA"/><g font-family="monospace">'+body+'</g></svg>',encoding="utf-8")
-
+def refresh_existing_assets():
+    user = json.loads(get("https://api.github.com/users/EfeUls"))
+    im = Image.open(io.BytesIO(get(user["avatar_url"]))).convert("L").resize((64,32))
+    chars = " .:-=+*#%@"
+    rows = []
+    for y in range(32):
+        row = "".join(chars[im.getpixel((x,y))*9//255] for x in range(64))
+        rows.append(f'<text x="18" y="{35+y*9}">{html.escape(row)}</text>')
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="340"><rect width="420" height="340" rx="10" fill="#0D1020"/><g fill="#A78BFA" font-family="monospace" font-size="9" xml:space="preserve">'+''.join(rows)+'</g><text x="18" y="17" fill="#A78BFA" font-family="monospace" font-size="11">[ IDENTITY SCAN // EFEULS ]</text><rect x="8" y="24" width="404" height="2" fill="#A78BFA" opacity=".4"><animate attributeName="y" values="24;320;24" dur="5s" repeatCount="indefinite"/></rect></svg>'
+    (out/"avatar-ascii.svg").write_text(svg, encoding="utf-8")
+    items = [("PUBLIC REPOSITORIES",user["public_repos"]),("FOLLOWERS",user["followers"]),("FOLLOWING",user["following"])]
+    body = ''.join(f'<text x="{20+i*200}" y="55" font-size="12" fill="#5EEAD4">{label}</text><text x="{20+i*200}" y="100" font-size="32" fill="#eee">{value}</text>' for i,(label,value) in enumerate(items))
+    (out/"metrics.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="620" height="125"><rect x="1" y="1" width="618" height="123" rx="8" fill="#0D1020" stroke="#A78BFA"/><g font-family="monospace">'+body+'</g></svg>',encoding="utf-8")
 
 # Use the public, signed-out GitHub contribution calendar. No extra token
 # or third-party rendering service is needed. Keep the last valid SVG
@@ -117,6 +120,10 @@ def refresh_activity():
         (out / "aurora" / "activity.svg").write_text(activity_svg(series), encoding="utf-8")
         print(f"Activity refreshed: {sum(value for _, value in series)} contributions")
     except (OSError, ValueError, KeyError) as exc:
-        print(f"Activity refresh skipped; last valid image kept ({type(exc).__name__})")
+        print(f"::warning::Activity refresh skipped; last valid image kept ({type(exc).__name__})")
 
 refresh_activity()
+try:
+    refresh_existing_assets()
+except (OSError, ValueError, KeyError) as exc:
+    print(f"::warning::Existing assets refresh skipped ({type(exc).__name__})")
